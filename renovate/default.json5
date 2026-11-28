@@ -250,10 +250,11 @@
       enabled: false,
     },
     {
-      description: 'vps.yaml redis: minor and patch updates within its major',
+      // Digest: a rebuild of the same tag (Alpine base fixes).
+      description: 'vps.yaml redis: minor, patch and digest updates within its major',
       matchDepTypes: ['vps-image'],
       matchPackageNames: ['docker.io/library/redis'],
-      matchUpdateTypes: ['!minor', '!patch'],
+      matchUpdateTypes: ['!minor', '!patch', '!digest'],
       enabled: false,
     },
     {
