@@ -148,17 +148,19 @@ Repos currently enrolled: biergit-v2, deploy-actions, go-web,
 hostettler-auth, loore-8053, luna-eats, move, personal-website, silent-sync,
 trading-platform, zueri-radar.
 
-**Public repos keep a copy.** Mend's hosted Renovate won't let a public repo
-read a preset from this private repo; the run fails with "Cannot find preset's
-package". So **go-web** and **personal-website** carry a copy of the policy
-in their own `.github/renovate.json5`, with private repo names removed from
-the comments. When you change `renovate/default.json5`, mirror the change in
-both. A new public repo needs a copy too, not the two-line `extends`.
+**Public repos extend it too.** **go-web** and **personal-website** extend the
+preset with `local>lucahost/deploy-actions//renovate/default.json5` like the
+private repos, in their `.github/renovate.json5` (go-web adds its own
+`effect <4` rule). They carried a copy only while this repo was private: Mend's
+hosted Renovate won't read a private repo's preset for a public one ("Cannot
+find preset's package"). So **deploy-actions must stay public**: the public
+repos call its `vps-deploy.yml` and read this preset.
 
 ## One-time setup
 
-This is a **private** repo, so its reusable workflow is callable from other
-lucahost-owned repos only because Actions access is set to `user`:
+This repo is public and must stay so (see the Renovate section above). While
+it was private, its reusable workflow was callable from other lucahost-owned
+repos only because Actions access was set to `user`:
 
 ```bash
 gh api -X PUT repos/lucahost/deploy-actions/actions/permissions/access \

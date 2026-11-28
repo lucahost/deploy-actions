@@ -2,13 +2,14 @@
 //
 // Each repo opts in with a two-line .github/renovate.json:
 //   { "extends": ["local>lucahost/deploy-actions//renovate/default.json5"] }
+// The public repos (go-web, personal-website) extend it the same way, in their
+// .github/renovate.json5 (go-web adds its own effect <4 rule). They carried a
+// copy only while this repo was private: Mend's hosted Renovate won't read a
+// private repo's preset for a public one. So deploy-actions must stay public:
+// the public repos call its vps-deploy.yml and read this preset.
 //
 // Renovate reads this file from the default branch (main), so a change here
-// reaches every private repo on its next run.
-//
-// EXCEPTION: public repos (go-web, personal-website). Mend's hosted Renovate
-// won't let a public repo read a preset from this private repo, so they carry
-// a copy in their own .github/renovate.json5. Mirror every change there.
+// reaches every enrolled repo on its next run.
 //
 // Policy: every merge to a repo's default branch deploys to prod, so nothing
 // automerges. Updates arrive as PRs in one weekly batch and you merge them.
@@ -250,10 +251,11 @@
       enabled: false,
     },
     {
-      description: 'vps.yaml redis: minor and patch updates within its major',
+      // Digest: a rebuild of the same tag (Alpine base fixes).
+      description: 'vps.yaml redis: minor, patch and digest updates within its major',
       matchDepTypes: ['vps-image'],
       matchPackageNames: ['docker.io/library/redis'],
-      matchUpdateTypes: ['!minor', '!patch'],
+      matchUpdateTypes: ['!minor', '!patch', '!digest'],
       enabled: false,
     },
     {
