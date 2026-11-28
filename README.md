@@ -124,6 +124,14 @@ before a PR opens. Postgres and Redis majors wait for a tick on each repo's
 Dependency Dashboard issue. The comments in the preset explain the
 reasoning for each rule.
 
+Two regex managers in the preset track what no built-in manager reads: the
+images in each app's `vps.yaml` (PR "vps images") and the
+`vps-deploy.yml@<sha>` pin in its workflow, which follows this repo's `main`
+(PR "vps-deploy pin"). Both always wait for a tick on the Dependency
+Dashboard. An image bump merges allow -> app -> drop: a vps-gitops PR allows
+the new string, the app PR deploys it, a vps-gitops PR drops the old one.
+The pin goes to lucahost/move first, as the canary.
+
 Renovate reads the preset from `main` on every run, so editing it changes all
 repos at once. Check changes before merging:
 
