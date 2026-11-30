@@ -44,7 +44,8 @@
   // Monthly lockfile refresh for transitive deps that no direct bump touches.
   lockFileMaintenance: {
     enabled: true,
-    schedule: ['* 0-7 1 * *'],
+    // Days 1-7 AND Monday (Renovate ANDs them): the first Monday, 00:00-07:59.
+    schedule: ['* 0-7 1-7 * 1'],
   },
 
   // ---- vps.yaml images and the vps-deploy.yml pin -----------------------
