@@ -69,8 +69,11 @@ besides that Environment's, since `inherit` would carry them too.
   - `postgres.args: ["-c shared_buffers=256MB", …]`: the server's tuning settings, as `-c` arguments.
     The schema allows only memory, WAL and checkpoint, planner-cost, parallelism, autovacuum and
     logging settings (`log_connections`, `log_disconnections`, `log_lock_waits`, `log_statement`,
-    `log_min_duration_statement`, `log_line_prefix`), each with plain values. It never allows
-    `listen_addresses`, hba or ssl, preload libraries, or any other flag. Each name once.
+    `log_min_duration_statement`, `log_line_prefix`), each with plain values, and
+    `max_notify_queue_pages` (digits only, 8 kB pages). That one caps the NOTIFY queue, which any
+    role that can connect may fill and no privilege limits (default 1,048,576 pages, 8 GB on the data
+    volume; robo-trading, 2026-12-05). It never allows `listen_addresses`, hba or ssl, preload
+    libraries, or any other flag. Each name once.
   - `postgres.memoryRequest` and `redis.memoryRequest` (default: their `memory`): what the scheduler
     reserves. Below `memory` the database is Burstable, with the limit still `memory`. The VPS's
     pods may request about 8 GiB in all, and Guaranteed 1–2 GiB per database didn't fit

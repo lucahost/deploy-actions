@@ -239,12 +239,22 @@ else grep -q "no second Tailscale identity yet" "$W/identity.err" && ok "without
 pgbase='app: demo\ncomponents:\n  web: {build: {context: web}, uid: 101, memory: 64Mi}\npostgres:\n  image: docker.io/library/postgres:19@sha256:4ae330eb888b3b769aa542424859059d8e37507e365d3d48024446dacd8c4d8d\n  memory: 256Mi\n'
 for c in "listen:-c listen_addresses=*:does not match pattern" "preload:-c shared_preload_libraries=pg_stat_statements:does not match pattern" \
          "flag:-k /tmp:does not match pattern" "ssl:-c ssl=on:does not match pattern" "statement:-c log_statement=everything:does not match pattern" \
+         "notify-on:-c max_notify_queue_pages=on:does not match pattern" "notify-unit:-c max_notify_queue_pages=8GB:does not match pattern" \
          "twice:-c work_mem=8MB\", \"-c work_mem=16MB:postgres.args: work_mem twice"; do
   IFS=: read -r what arg want <<<"$c"
   printf "${pgbase}  args: [\"%s\"]\n" "$arg" > "$W/pg-$what.yaml"
   if bash "$ROOT/vps/render.sh" "$W/pg-$what.yaml" "$W/images.json" x "$W/pg-$what.out" > "$W/pg-$what.log" 2>&1; then fail "render took postgres.args $arg"
   else grep -q "$want" "$W/pg-$what.log" && ok "postgres.args refused: $arg" || fail "postgres.args $arg failed for another reason: $(tail -2 "$W/pg-$what.log")"; fi
 done
+# max_notify_queue_pages (digits only) caps the NOTIFY queue on the data volume: the server gets it as -c
+printf "${pgbase}  args: [\"%s\"]\n" "-c max_notify_queue_pages=1024" > "$W/pg-notify.yaml"
+if bash "$ROOT/vps/render.sh" "$W/pg-notify.yaml" "$W/images.json" x "$W/pg-notify.out" > "$W/pg-notify.log" 2>&1; then
+  got=$(python3 -I -c 'import json, sys, yaml
+for d in yaml.safe_load_all(open(sys.argv[1])):
+    if d and d["kind"] == "Deployment" and d["metadata"]["name"] == "postgres":
+        print(json.dumps([c for c in d["spec"]["template"]["spec"]["containers"] if c["name"] == "postgres"][0]["args"]))' "$W/pg-notify.out")
+  [ "$got" = '["-c", "max_notify_queue_pages=1024"]' ] && ok "postgres.args: -c max_notify_queue_pages=1024 renders as the server's two arguments" || fail "max_notify_queue_pages: $got"
+else fail "render with -c max_notify_queue_pages=1024: $(tail -2 "$W/pg-notify.log")"; fi
 # memoryRequest (postgres, redis): the request below the limit (Burstable); above it, render refuses
 mr() {  # $1 = postgres memoryRequest, $2 = redis memoryRequest, $3 = out file
   printf "${pgbase}  memoryRequest: %s\nredis:\n  image: docker.io/library/redis:8@sha256:%s\n  memory: 256Mi\n  memoryRequest: %s\n" "$1" "$(printf '%064d' 0)" "$2" > "$3.yaml"
