@@ -136,6 +136,19 @@
       matchCurrentValue: '/^(latest|dev)$/',
       enabled: false,
     },
+    {
+      // Pin Dockerfile base images by digest while keeping the tag
+      // (image:tag@sha256:...), so a re-pushed upstream tag cannot slip into
+      // the next CI image build. Scoped to dockerfile only: every
+      // docker-compose file in the enrolled repos is local dev only (never
+      // builds or deploys production images or runs in CI), vps.yaml images
+      // are already pinned by their custom manager, and GitHub Actions service
+      // containers stay untouched. Initial pins group into Renovate's default
+      // "Pin Dependencies" PR per repo.
+      description: 'Pin Dockerfile base images by digest',
+      matchManagers: ['dockerfile'],
+      pinDigests: true,
+    },
 
     // ---- Grouping --------------------------------------------------------
     // Ungrouped, a zueri-radar dry run planned 48 branches. Non-major updates
@@ -161,11 +174,12 @@
     },
     {
       // The runtime/SDK images ship in lockstep with the Microsoft.* packages,
-      // so they join the .NET group instead of the Docker one.
+      // so they join the .NET group instead of the Docker one. Include digest
+      // updates so floating tags (e.g. sdk:11.0) ride in the same PR.
       description: 'Group non-major mcr.microsoft.com/dotnet images with .NET',
       matchDatasources: ['docker'],
       matchPackageNames: ['mcr.microsoft.com/dotnet/**'],
-      matchUpdateTypes: ['minor', 'patch'],
+      matchUpdateTypes: ['minor', 'patch', 'digest'],
       groupName: 'dotnet non-major',
     },
     {
@@ -176,10 +190,12 @@
       groupName: 'python non-major',
     },
     {
+      // Include digest updates so tag rebuilds (e.g. distroless:nonroot,
+      // python:3.14-slim) ride in the group instead of one PR per image.
       description: 'Group non-major Docker image updates',
       matchCategories: ['docker'],
       matchPackageNames: ['!mcr.microsoft.com/dotnet/**'],
-      matchUpdateTypes: ['minor', 'patch'],
+      matchUpdateTypes: ['minor', 'patch', 'digest'],
       matchCurrentVersion: '!/^v?0\\./',
       groupName: 'docker non-major',
     },
