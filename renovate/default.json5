@@ -101,7 +101,9 @@
       currentValueTemplate: 'main',
       datasourceTemplate: 'git-refs',
       depTypeTemplate: 'vps-deploy',
-      autoReplaceStringTemplate: '\n{{{indentation}}}uses: lucahost/deploy-actions/.github/workflows/vps-deploy.yml@{{{newDigest}}}   # vps-deploy, main@{{{newDigestShort}}}',
+      // One space before the comment: personal-website lints workflow YAML
+      // with ESLint (style/no-multi-spaces) and fails on three.
+      autoReplaceStringTemplate: '\n{{{indentation}}}uses: lucahost/deploy-actions/.github/workflows/vps-deploy.yml@{{{newDigest}}} # vps-deploy, main@{{{newDigestShort}}}',
     },
   ],
 
