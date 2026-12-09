@@ -31,7 +31,7 @@ permissions:
   id-token: write
 jobs:
   deploy:
-    uses: lucahost/deploy-actions/.github/workflows/vps-deploy.yml@<40-character commit sha>   # vps-deploy, YYYY-MM-DD
+    uses: lucahost/deploy-actions/.github/workflows/vps-deploy.yml@<40-character commit sha> # vps-deploy, YYYY-MM-DD
     with:
       file: vps.yaml           # the default; a repo deploying several apps has vps/<app>.yaml files
     secrets: inherit           # the Environment's two secrets reach the called job only this way
