@@ -32,6 +32,9 @@
   // grouping and prConcurrentLimit (10) keep the batch reviewable.
   prHourlyLimit: 0,
   automerge: false,
+  // Rebasing open PRs on every main move re-runs paid CI each time; rebase
+  // only when a PR conflicts (or its rebase box is ticked).
+  rebaseWhen: 'conflicted',
   labels: ['dependencies'],
 
   // GitHub (Dependabot) alerts plus the OSV database, so private repos with

@@ -125,7 +125,9 @@ Updates arrive as PRs in a weekly batch (Monday before 08:00 Europe/Zurich);
 the lock file refresh comes only on the first Monday of the month.
 Security fixes skip the schedule. npm, PyPI and NuGet releases wait 3 days
 before a PR opens. Postgres and Redis majors wait for a tick on each repo's
-Dependency Dashboard issue. The comments in the preset explain the
+Dependency Dashboard issue. Open PRs are rebased only when they conflict or
+their rebase box is ticked, not each time `main` moves, since every rebase
+re-runs CI. The comments in the preset explain the
 reasoning for each rule.
 
 Two regex managers in the preset track what no built-in manager reads: the
