@@ -127,8 +127,9 @@ Security fixes skip the schedule. npm, PyPI and NuGet releases wait 3 days
 before a PR opens. Postgres and Redis majors wait for a tick on each repo's
 Dependency Dashboard issue. Open PRs are rebased only when they conflict or
 their rebase box is ticked, not each time `main` moves, since every rebase
-re-runs CI. The comments in the preset explain the
-reasoning for each rule.
+re-runs CI. Outside the Monday window open PRs aren't updated at all (no new
+versions, no rebase) unless their rebase box is ticked. The comments in the
+preset explain the reasoning for each rule.
 
 Two regex managers in the preset track what no built-in manager reads: the
 images in each app's `vps.yaml` (PR "vps images") and the
