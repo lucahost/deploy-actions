@@ -26,7 +26,14 @@
   // Monday before 08:00 Zurich time. The window is wide on purpose: the hosted
   // Mend app only runs each repo every few hours, and a narrow window can be
   // missed entirely. Security fixes ignore the schedule.
-  schedule: ['* 0-7 * * 1'],
+  //
+  // TEMPORARY (item 204): skip the Mon 28 Dec 2026 window to save December
+  // Actions minutes in the private repos. Remove after Mon 4 Jan 2027 and go
+  // back to ['* 0-7 * * 1']. Any entry that matches opens the window: every
+  // Monday from January to November, and the December Mondays except the 28th.
+  // Renovate ANDs day of month with day of week (croner's domAndDow), the
+  // same as lockFileMaintenance below. The next window is Mon 4 Jan 2027.
+  schedule: ['* 0-7 * 1-11 1', '* 0-7 1-27,29-31 12 1'],
   // Open PRs are updated only inside the schedule window too, to save paid
   // Actions minutes in the private repos (Luca, Dec 2026). Security
   // (vulnerabilityAlerts) PRs ignore the schedule; a ticked rebase box still

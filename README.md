@@ -123,6 +123,8 @@ a two-line `.github/renovate.json`:
 Policy, in short: every merge deploys to prod, so **nothing automerges**.
 Updates arrive as PRs in a weekly batch (Monday before 08:00 Europe/Zurich);
 the lock file refresh comes only on the first Monday of the month.
+For now the Mon 28 Dec 2026 window is skipped to save December Actions
+minutes; the next one is Mon 4 Jan 2027, and the skip comes out after that.
 Security fixes skip the schedule. npm, PyPI and NuGet releases wait 3 days
 before a PR opens. Postgres and Redis majors wait for a tick on each repo's
 Dependency Dashboard issue. Open PRs are rebased only when they conflict or
